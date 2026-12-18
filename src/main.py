@@ -1,13 +1,17 @@
 """Daily two-account Instagram content pipeline."""
 from __future__ import annotations
 import argparse
+import json
 import os
 import sys
+from pathlib import Path
 from dotenv import load_dotenv
 from src.content import generate_for_account, load_accounts
 from src.render import build_reel
+from src.trends import fetch_trends_for_account
 
-ROOT = __import__("pathlib").Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "output"
 load_dotenv(ROOT / ".env")
 
 def main() -> int:
@@ -20,8 +24,21 @@ def main() -> int:
     selected = accounts if args.account == "all" else [a for a in accounts if a["username"] == args.account]
     publish_enabled = os.getenv("PUBLISH_ENABLED","false").lower() == "true"
     dry_run = args.dry_run or os.getenv("DRY_RUN","true").lower() == "true"
+    OUT.mkdir(exist_ok=True)
     for account in selected:
         username = account["username"]
+        trends = fetch_trends_for_account(account)
+        trend_path = OUT / (username.replace(".", "_") + "_trend_research.json")
+        trend_path.write_text(json.dumps({
+            "account": username,
+            "niche": account.get("niche", ""),
+            "source": "Google Trends US public RSS",
+            "note": "Search-interest signals only; verify facts before making claims.",
+            "candidates": trends
+        }, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"\\n[{username}] trend candidates: {len(trends)} (research only; not auto-asserted)")
+        for item in trends[:5]:
+            print(f"  - {item['title']} (niche match: {item['niche_match']})")
         post = generate_for_account(username)
         print(f"\\n[{username}] {post['topic']}")
         print(post["caption"])
