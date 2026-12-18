@@ -6,7 +6,7 @@ Daily content and Reel-building project for:
 
 ## Implemented
 
-- Account-specific topic banks, hooks, scripts, captions and hashtags.
+- Account-specific topic banks, hooks, scripts, captions and hashtags.\n- Free Google Trends US RSS research signals ranked against each account niche (research suggestions only; not asserted as facts).
 - Original 9:16 animated text-card Reels.
 - Voice narration using Edge TTS (no API key; service availability is not guaranteed).
 - FFmpeg video assembly.
@@ -17,7 +17,7 @@ Daily content and Reel-building project for:
 
 ## Important truth about free AI
 
-The current script writer uses prepared topic banks and deterministic templates. It is not yet an autonomous trend researcher or a Claude-powered daily writer. Claude Free is a chat product, not an unattended API, so GitHub Actions cannot call your Claude Free chat each day. No paid model is silently substituted. Edge TTS and GitHub-hosted runners are subject to availability and usage policies.
+The pipeline now fetches public Google Trends US RSS signals and ranks candidates against each account niche. The current script writer still uses prepared topic banks and deterministic templates; trend titles are research suggestions, not automatically rewritten scripts or verified facts. It is not yet a Claude-powered daily writer. Claude Free is a chat product, not an unattended API, so GitHub Actions cannot call your Claude Free chat each day. No paid model is silently substituted. Edge TTS and GitHub-hosted runners are subject to availability and usage policies.
 
 ## Instagram without Facebook
 
