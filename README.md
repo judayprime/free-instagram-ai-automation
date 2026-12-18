@@ -6,7 +6,8 @@ Daily content and Reel-building project for:
 
 ## Implemented
 
-- Account-specific topic banks, hooks, scripts, captions and hashtags.\n- Free Google Trends US RSS research signals ranked against each account niche (research suggestions only; not asserted as facts).
+- Account-specific topic banks, hooks, scripts, captions and hashtags.
+- Free Google Trends US RSS research signals ranked against each account niche (research suggestions only; not asserted as facts).
 - Original 9:16 animated text-card Reels.
 - Voice narration using Edge TTS (no API key; service availability is not guaranteed).
 - FFmpeg video assembly.
@@ -36,7 +37,16 @@ Rendered MP4s and JSON metadata are written to `output/`.
 
 ## Automated builds
 
-GitHub Actions runs at 07:00 IST and 19:00 IST. Each scheduled run builds the relevant account's Reel and stores it as a downloadable workflow artifact for 7 days. It never publishes, regardless of repository variables or secrets.\n\n## Approval is required before every post\n\n1. Open the scheduled build in the [Actions tab](../../actions/workflows/daily.yml) and download its `instagram-reels-RUN_ID` artifact.\n2. Watch the Reel and inspect the matching JSON caption before approving.\n3. Open the **Approve and publish reviewed Reel** workflow in Actions, choose `approve`, enter the source build's numeric run ID, and select the matching account. Choosing `reject` ends without publishing.\n4. The approval workflow downloads that exact build artifact, checks that its account matches, then uploads and publishes it using the official Instagram API. It fails closed if credentials or hosting are missing.\n\nNo scheduled job can publish. Only a separate manual workflow dispatch with the explicit `approve` selection can publish. Approval applies to one account and one exact generated artifact; approve each Reel separately.
+GitHub Actions runs at 07:00 IST and 19:00 IST. Each scheduled run builds the relevant account's Reel and stores it as a downloadable workflow artifact for 7 days. It never publishes, regardless of repository variables or secrets.
+
+## Approval is required before every post
+
+1. Open the scheduled build in the [Actions tab](../../actions/workflows/daily.yml) and download its `instagram-reels-RUN_ID` artifact.
+2. Watch the Reel and inspect the matching JSON caption before approving.
+3. Open the **Approve and publish reviewed Reel** workflow in Actions, choose `approve`, enter the source build's numeric run ID, and select the matching account. Choosing `reject` ends without publishing.
+4. The approval workflow downloads that exact build artifact, checks that its account matches, then uploads and publishes it using the official Instagram API. It fails closed if credentials or hosting are missing.
+
+No scheduled job can publish. Only a separate manual workflow dispatch with the explicit `approve` selection can publish. Approval applies to one account and one exact generated artifact; approve each Reel separately.
 
 ## Required for automatic publishing
 
