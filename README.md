@@ -13,7 +13,7 @@ Daily content and Reel-building project for:
 - Official Instagram Login API publishing client.
 - Optional Cloudinary upload adapter for public HTTPS video hosting.
 - GitHub Actions schedules at 07:00 IST and 19:00 IST.
-- Publishing locked in GitHub Actions until credentials and hosting are configured.
+- Publishing is impossible from the scheduled draft workflow. A separate manual approval workflow is the only publishing route.
 
 ## Important truth about free AI
 
@@ -36,7 +36,7 @@ Rendered MP4s and JSON metadata are written to `output/`.
 
 ## Automated builds
 
-GitHub Actions runs at 07:00 IST and 19:00 IST. Each scheduled run currently builds both accounts' Reels and stores them as a downloadable workflow artifact for 7 days. It does not publish.
+GitHub Actions runs at 07:00 IST and 19:00 IST. Each scheduled run builds the relevant account's Reel and stores it as a downloadable workflow artifact for 7 days. It never publishes, regardless of repository variables or secrets.\n\n## Approval is required before every post\n\n1. Open the scheduled build in the [Actions tab](../../actions/workflows/daily.yml) and download its `instagram-reels-RUN_ID` artifact.\n2. Watch the Reel and inspect the matching JSON caption before approving.\n3. Open the **Approve and publish reviewed Reel** workflow in Actions, choose `approve`, enter the source build's numeric run ID, and select the matching account. Choosing `reject` ends without publishing.\n4. The approval workflow downloads that exact build artifact, checks that its account matches, then uploads and publishes it using the official Instagram API. It fails closed if credentials or hosting are missing.\n\nNo scheduled job can publish. Only a separate manual workflow dispatch with the explicit `approve` selection can publish. Approval applies to one account and one exact generated artifact; approve each Reel separately.
 
 ## Required for automatic publishing
 
@@ -50,7 +50,7 @@ Add these GitHub Actions secrets only after obtaining them through official acco
 - `CLOUDINARY_API_KEY`
 - `CLOUDINARY_API_SECRET`
 
-Cloudinary is an optional public media host; check its current free-plan limits. Never put secrets in source files. Publishing remains off by default until both accounts are authorized and a test Reel is reviewed.
+Cloudinary is an optional public media host; check its current free-plan limits. Never put secrets in source files. Publishing is only possible through the separate approval workflow after the exact Reel is reviewed. Credentials alone never trigger a post.
 
 ## Content profile note
 
