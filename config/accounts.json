@@ -1,0 +1,30 @@
+{
+  "accounts": [
+    {
+      "username": "watch.ai.work",
+      "display_name": "Watch AI Work",
+      "niche": "Practical AI tools and smarter work habits",
+      "voice": "en-IN-NeerjaNeural",
+      "call_to_action": "Follow @watch.ai.work for practical AI and work tips.",
+      "hashtags": ["#AItools", "#WorkSmarter", "#ArtificialIntelligence", "#Productivity", "#AITips"],
+      "topics": [
+        {"title":"Use AI to break down a big task","hook":"A big task feels easier when AI helps you find the first step.","points":["Describe the outcome you need, not just the tool you want to use.","Ask for a short checklist with the first action clearly identified.","Review the result and keep only steps that fit your real situation."],"takeaway":"Use AI to create momentum, then apply your own judgement."},
+        {"title":"Make better prompts with context","hook":"The fastest way to improve an AI answer is to give it useful context.","points":["Explain who the answer is for.","State the result and format you need.","Add limits such as time, budget, or skill level."],"takeaway":"Clear context usually beats a complicated prompt."},
+        {"title":"Turn repetitive work into a checklist","hook":"If you repeat a task every week, stop relying on memory.","points":["Write down the steps you follow today.","Mark the parts that are predictable.","Use AI to draft a checklist, then verify every step."],"takeaway":"A reliable process saves more time than a clever shortcut."}
+      ]
+    },
+    {
+      "username": "talkwithjakati",
+      "display_name": "Talk With Jakati",
+      "niche": "Personal growth, practical reflections and creator conversations",
+      "voice": "en-IN-PrabhatNeural",
+      "call_to_action": "Follow @talkwithjakati for more honest conversations.",
+      "hashtags": ["#TalkWithJakati", "#PersonalGrowth", "#DailyThoughts", "#Mindset", "#LifeLessons"],
+      "topics": [
+        {"title":"Consistency over motivation","hook":"You do not need to feel motivated every day to make progress.","points":["Choose one action small enough to repeat.","Attach it to a routine you already follow.","Measure whether you showed up, not whether it was perfect."],"takeaway":"Small consistent actions can outlast short bursts of motivation."},
+        {"title":"Protect your attention","hook":"Your attention is limited, so spend it deliberately.","points":["Choose the one task that matters most today.","Put distractions out of reach for a short work block.","Take a real break before starting the next block."],"takeaway":"Being busy is not the same as making meaningful progress."},
+        {"title":"Learn in public","hook":"You do not have to be an expert before you start sharing what you learn.","points":["Share one useful thing you learned today.","Be honest about what you are still figuring out.","Invite thoughtful discussion instead of pretending to know everything."],"takeaway":"Progress shared honestly can help both you and your audience."}
+      ]
+    }
+  ]
+}
