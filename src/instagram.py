@@ -3,7 +3,7 @@ from __future__ import annotations
 import time
 import requests
 
-GRAPH = "https://graph.instagram.com/v23.0"
+GRAPH = "https://graph.instagram.com/v27.0"
 
 class InstagramPublishError(RuntimeError):
     pass
