@@ -22,8 +22,7 @@ def main() -> int:
     args = parser.parse_args()
     accounts = load_accounts()["accounts"]
     selected = accounts if args.account == "all" else [a for a in accounts if a["username"] == args.account]
-    publish_enabled = os.getenv("PUBLISH_ENABLED","false").lower() == "true"
-    dry_run = args.dry_run or os.getenv("DRY_RUN","true").lower() == "true"
+    # Scheduled generation is always draft-only. Publishing exists exclusively\n    # in approve-and-publish.yml, which requires a fresh explicit approval input.\n    publish_enabled = False\n    dry_run = True
     OUT.mkdir(exist_ok=True)
     for account in selected:
         username = account["username"]
@@ -46,18 +45,7 @@ def main() -> int:
             continue
         video = build_reel(post, account.get("voice","en-IN-NeerjaNeural"))
         print(f"Rendered Reel: {video}")
-        if not publish_enabled or dry_run:
-            print("DRY RUN: not uploaded and not published.")
-            continue
-        suffix = "WATCH_AI_WORK" if username == "watch.ai.work" else "TALKWITHJAKATI"
-        user_id, token = os.getenv(f"IG_USER_ID_{suffix}",""), os.getenv(f"IG_ACCESS_TOKEN_{suffix}","")
-        if not user_id or not token:
-            raise RuntimeError(f"Missing Instagram Login credentials for {username}.")
-        from src.media_host import upload_video
-        from src.instagram import publish_reel
-        video_url = upload_video(video)
-        media_id = publish_reel(user_id,token,video_url,post["caption"])
-        print(f"INSTAGRAM PUBLISHED: {username} media_id={media_id}")
+        print("DRAFT READY: not uploaded or published. Use the separate approval workflow after reviewing this exact artifact.")
     return 0
 
 if __name__ == "__main__":
