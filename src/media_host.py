@@ -10,7 +10,7 @@ def upload_video(path: Path) -> str:
     key = os.environ["CLOUDINARY_API_KEY"]
     secret = os.environ["CLOUDINARY_API_SECRET"]
     timestamp = str(int(__import__("time").time()))
-    params = {"timestamp":timestamp,"resource_type":"video"}
+    params = {"timestamp":timestamp}
     to_sign = "&".join(f"{k}={v}" for k,v in sorted(params.items())) + secret
     signature = hashlib.sha1(to_sign.encode()).hexdigest()
     with path.open("rb") as video:
