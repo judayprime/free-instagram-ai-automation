@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+output/
+tmp/
+*.mp4
+*.wav
+*.mp3
+*.png
+*.jpg
