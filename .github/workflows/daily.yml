@@ -41,8 +41,8 @@ jobs:
         run: pytest -q
       - name: Generate and render Reels
         env:
-          PUBLISH_ENABLED: ${{ vars.PUBLISH_ENABLED || 'false' }}
-          DRY_RUN: ${{ vars.DRY_RUN || 'true' }}
+          PUBLISH_ENABLED: ${{ github.event_name == 'schedule' && vars.PUBLISH_ENABLED == 'true' && 'true' || 'false' }}
+          DRY_RUN: ${{ github.event_name != 'schedule' && 'true' || vars.DRY_RUN || 'true' }}
           IG_USER_ID_WATCH_AI_WORK: ${{ secrets.IG_USER_ID_WATCH_AI_WORK }}
           IG_ACCESS_TOKEN_WATCH_AI_WORK: ${{ secrets.IG_ACCESS_TOKEN_WATCH_AI_WORK }}
           IG_USER_ID_TALKWITHJAKATI: ${{ secrets.IG_USER_ID_TALKWITHJAKATI }}
