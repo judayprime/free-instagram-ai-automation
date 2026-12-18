@@ -1,0 +1,113 @@
+name: Approve and publish reviewed Reel
+
+on:
+  workflow_dispatch:
+    inputs:
+      approval:
+        description: Confirm you reviewed the Reel artifact and authorize publishing
+        required: true
+        type: choice
+        options:
+          - reject
+          - approve
+      source_run_id:
+        description: GitHub Actions run ID that generated the Reel artifact
+        required: true
+        type: string
+      account:
+        description: Instagram account to publish to
+        required: true
+        type: choice
+        options:
+          - watch.ai.work
+          - talkwithjakati
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  publish:
+    if: ${{ inputs.approval == 'approve' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies and FFmpeg
+        run: |
+          pip install -r requirements.txt
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+      - name: Download the exact reviewed build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: instagram-reels-${{ inputs.source_run_id }}
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: reviewed-output
+      - name: Verify reviewed Reel and caption exist
+        id: verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${{ inputs.account }}" in
+            watch.ai.work) PREFIX="watch_ai_work_" ;;
+            talkwithjakati) PREFIX="talkwithjakati_" ;;
+            *) echo "Unknown account"; exit 1 ;;
+          esac
+          VIDEO=$(find reviewed-output -type f -name "${PREFIX}*.mp4" | head -n 1)
+          META="${VIDEO%.mp4}.json"
+          test -n "$VIDEO" && test -s "$VIDEO"
+          test -s "$META"
+          echo "video=$VIDEO" >> "$GITHUB_OUTPUT"
+          echo "meta=$META" >> "$GITHUB_OUTPUT"
+      - name: Publish only the explicitly approved Reel
+        env:
+          ACCOUNT: ${{ inputs.account }}
+          VIDEO: ${{ steps.verify.outputs.video }}
+          META: ${{ steps.verify.outputs.meta }}
+          IG_USER_ID_WATCH_AI_WORK: ${{ secrets.IG_USER_ID_WATCH_AI_WORK }}
+          IG_ACCESS_TOKEN_WATCH_AI_WORK: ${{ secrets.IG_ACCESS_TOKEN_WATCH_AI_WORK }}
+          IG_USER_ID_TALKWITHJAKATI: ${{ secrets.IG_USER_ID_TALKWITHJAKATI }}
+          IG_ACCESS_TOKEN_TALKWITHJAKATI: ${{ secrets.IG_ACCESS_TOKEN_TALKWITHJAKATI }}
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from src.media_host import upload_video
+          from src.instagram import publish_reel
+          account = os.environ["ACCOUNT"]
+          suffix = "WATCH_AI_WORK" if account == "watch.ai.work" else "TALKWITHJAKATI"
+          user_id = os.environ.get(f"IG_USER_ID_{suffix}", "")
+          token = os.environ.get(f"IG_ACCESS_TOKEN_{suffix}", "")
+          required = ["CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"]
+          if not user_id or not token:
+              raise SystemExit(f"Missing Instagram authorization for {account}; nothing published.")
+          missing = [key for key in required if not os.environ.get(key)]
+          if missing:
+              raise SystemExit("Missing media hosting secrets: " + ", ".join(missing) + "; nothing published.")
+          meta = json.loads(Path(os.environ["META"]).read_text(encoding="utf-8"))
+          if meta.get("account") != account:
+              raise SystemExit("Artifact/account mismatch; nothing published.")
+          video = Path(os.environ["VIDEO"])
+          public_url = upload_video(video)
+          media_id = publish_reel(user_id, token, public_url, meta["caption"])
+          print(f"INSTAGRAM PUBLISH CONFIRMED: account={account} media_id={media_id}")
+          PY
+      - name: Record publication result
+        if: success()
+        run: echo "Instagram confirmed publication for ${{ inputs.account }} from reviewed run ${{ inputs.source_run_id }}."
+  rejected:
+    if: ${{ inputs.approval == 'reject' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Approval rejected. No media was uploaded or published."
